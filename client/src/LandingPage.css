@@ -1,0 +1,91 @@
+
+@keyframes gradientMove {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+  
+  .animate-bg {
+    background-size: 300% ;
+    animation: gradientMove 15s ease infinite;
+  }
+  
+
+  .feature-icon {
+    transition: all 0.4s ease;
+  }
+  
+  .pen:hover {
+    transform: rotate(-20deg) scale(1.1);
+    color: #6d28d9;
+  }
+  
+  .lock:hover {
+    transform: scale(1.2) rotate(5deg);
+    color: #4f46e5;
+  }
+  
+  .laptop:hover {
+    animation: shake 0.4s ease-in-out;
+    color: #1d4ed8;
+  }
+  
+  .vote:hover {
+    animation: pulse 0.6s infinite alternate;
+    color: #10b981;
+  }
+  
+  .user:hover {
+    transform: translateY(-5px) scale(1.1);
+    color: #ec4899;
+  }
+  
+  .friends:hover {
+    animation: shake 0.6s ease-in-out;
+    color: #f59e0b;
+  }
+  
+  .animate-dark-fade {
+    animation: darkFade 8s ease-in-out infinite;
+  }
+  
+  @keyframes shake {
+    0% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(2deg);
+    }
+    50% {
+      transform: rotate(-2deg);
+    }
+    75% {
+      transform: rotate(1deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.2);
+    }
+  }
+  @keyframes darkFade {
+    0%, 100% {
+      background-color: #374151; /* gray-700 */
+    }
+    50% {
+      background-color: #4b5563; /* gray-600 */
+    }
+  }
