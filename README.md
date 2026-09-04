@@ -1,40 +1,45 @@
 # Blogram
 
-Blogram is a modern blogging platform built using the MERN (MongoDB, Express, React, Node.js) stack.  
-It’s your personal space to write, share, and connect — with **client-side encryption** for your private posts.
+Blogram is a full-stack AI-powered blogging platform built with the MERN stack, enhanced with real-time updates, cloud media pipelines, intelligent tagging, and advanced caching & rate limiting.
+
+---
 
 ## ✨ Features
 
-- **Write & Publish Instantly** – Draft, save encrypted posts, or publish publicly in one click.
-- **Client-side Encryption** – Private posts are encrypted in your browser. Only you can decrypt them.
-- **Rich Text Editor + Media Upload** – Upload images with previews and rich-text formatting *(coming soon)*.
-- **Voting System** – Engage with posts via upvotes and downvotes.
-- **Follow Writers** – Keep track of your favorite authors.
-- **Rich Profiles** – Add bios, social links, institution/company tags, and more.
-- **Responsive Design** – Works seamlessly on mobile and desktop.
-- **Google Sign-In** – Quickly sign in or register using your Google account.
+* **Full-Stack CRUD & Authentication** – Create, read, update, and delete posts with **JWT** and **Google OAuth 2.0** login. Control visibility with **draft / public / private** settings.
+* **Real-Time Feed & Interactions** – Live updates via **Socket.IO** – new posts, votes, and follow/unfollow actions appear instantly without refreshing the page.
+* **Voting & Social Features** – Upvote/downvote posts, follow/unfollow authors, and explore paginated feeds with topic filters.
+* **AI-Powered Auto-Tagging & Summarization** – Integrated with **Google Gemini API** to automatically generate contextual hashtags, concise summaries, and reading time estimates for every published article.
+* **Cloud Media Pipeline** – Secure, stateless image uploads using **AWS S3 pre-signed URLs** – uploads go directly to cloud storage, eliminating server-side file handling.
+* **Redis Caching & Rate Limiting** – Database query caching with pattern-based invalidation; token-bucket rate limiter (3 tiers: auth, write, global) protects against brute-force and DDoS attacks.
+* **Rich User Profiles** – Dashboard with bios, social links, and activity tracking.
+* **Responsive & Modern UI** – Built with **Tailwind CSS** for seamless experience on both mobile and desktop.
+
+---
 
 ## 🚀 Tech Stack
 
-- **Frontend:** React, Tailwind CSS, React Router, React Icons
-- **Backend:** Node.js, Express
-- **Database:** MongoDB (Mongoose)
-- **Authentication:** JWT + Google Sign-In (OAuth 2.0)
-- **Other:** Client-side encryption for private posts
+* **Frontend:** React 19, Tailwind CSS, React Router
+* **Backend:** Node.js, Express 5
+* **Database:** MongoDB Atlas, Redis (Upstash)
+* **Storage & CDN:** AWS S3 (pre-signed URLs)
+* **Real-Time:** Socket.IO
+* **AI:** Google Gemini API
+* **Authentication:** JWT, Passport.js (Google OAuth 2.0)
+
+---
 
 ## 📦 Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone https://github.com/subham-45/Blogram.git
+   cd Blogram
    ```
 
-2. **Navigate to the project directory**
-   ```bash
-   cd blogram
-   ```
+2. **Install dependencies for both client and server**
 
-3. **Install dependencies**
    ```bash
    cd client
    npm install
@@ -42,36 +47,63 @@ It’s your personal space to write, share, and connect — with **client-side e
    npm install
    ```
 
+---
+
 ## 🛠 Usage
 
-1. **Start the backend (Express API)**
+1. **Set up environment variables** – create a `.env` file in the `server` directory (see below).
+2. **Start the backend**
+
    ```bash
    cd server
-   node/nodemon run
+   npm run dev   # or node index.js
    ```
+3. **Start the frontend**
 
-2. **Start the frontend (React app)**
    ```bash
    cd client
    npm start
    ```
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-3. Open your browser at **[http://localhost:3000](http://localhost:3000)**
+---
 
 ## ⚙ Environment Variables
 
-Create a `.env` file in the **server** directory with:
+Create a `.env` file in the **server** folder with the following keys:
 
 ```env
+# MongoDB
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-PORT=3002
 
+# JWT
+JWT_SECRET=your_jwt_secret
+
+# Port
+PORT=5000
+
+# Google OAuth
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_CALLBACK_URL=http://localhost:5000/auth/google/callback
+
+# Redis (Upstash)
+REDIS_URL=your_upstash_redis_url
+
+# AWS S3
+AWS_ACCESS_KEY_ID=your_aws_access_key
+AWS_SECRET_ACCESS_KEY=your_aws_secret_key
+AWS_REGION=your_aws_region
+AWS_S3_BUCKET_NAME=your_bucket_name
+
+# Google Gemini API
+GEMINI_API_KEY=your_google_gemini_api_key
 ```
 
-💡 *Planned Features:*
-- Rich-text formatting for posts
-- Profile picture uploads
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please open an issue or submit a pull request for any improvements.
+
+---
