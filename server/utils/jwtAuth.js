@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 
+// Generate signed JWT token for authenticated user
 export function generateToken(user) {
   return jwt.sign(
     {
@@ -12,6 +13,7 @@ export function generateToken(user) {
   );
 }
 
+// Verify and decode JWT token
 export function verifyToken(token) {
   return jwt.verify(token, process.env.JWT_SECRET);
 }

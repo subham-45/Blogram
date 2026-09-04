@@ -1,39 +1,33 @@
 import { FaLinkedin, FaGithub, FaInstagram } from "react-icons/fa";
 
+// Footer component displaying copyright and social profile links
 function Footer() {
   return (
-    <footer className="bg-gray-800 text-gray-300 py-3 w-full">
-      <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
-        <p className="text-xs sm:text-sm text-center md:text-left">
-          © 2025 Blogram. All rights reserved.{" "}
-          <br className="md:hidden" />
-          Created by <span className="text-indigo-400 font-semibold">Subham</span>.
+    <footer className="bg-gray-900 text-gray-400 py-2 w-full border-t border-gray-800 flex-shrink-0">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-row justify-between items-center gap-2 flex-wrap">
+        <p className="text-xs sm:text-sm">
+          © {new Date().getFullYear()}{" "}
+          <span className="font-semibold text-white">Blogram</span>
+          <span className="hidden sm:inline text-gray-500"> · Crafted with ❤️ by </span>
+          <span className="hidden sm:inline text-teal-400 font-medium">Subham</span>
         </p>
-        <div className="flex space-x-4 mt-3 md:mt-0">
-          <a
-            href="https://www.linkedin.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white"
-          >
-            <FaLinkedin size={20} className="sm:size-[22px]" />
-          </a>
-          <a
-            href="https://github.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white"
-          >
-            <FaGithub size={20} className="sm:size-[22px]" />
-          </a>
-          <a
-            href="https://www.instagram.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white"
-          >
-            <FaInstagram size={20} className="sm:size-[22px]" />
-          </a>
+        <div className="flex items-center gap-2">
+          {[
+            { href: "https://www.linkedin.com/in/subham-pandey-b8371a280/", icon: <FaLinkedin size={15} />, label: "LinkedIn" },
+            { href: "https://github.com/subham-45", icon: <FaGithub size={15} />, label: "GitHub" },
+            { href: "https://www.instagram.com/pandeysubham45/", icon: <FaInstagram size={15} />, label: "Instagram" },
+          ].map(({ href, icon, label }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              className="p-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-teal-400 transition-all duration-200"
+            >
+              {icon}
+            </a>
+          ))}
         </div>
       </div>
     </footer>

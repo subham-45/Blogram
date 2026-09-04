@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useEffect, useState, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useUser } from "../context/userContext";
+import { toast } from "react-toastify";
+import PostGrid from "../components/PostGrid";
+import Pagination from "../components/Pagination";
 import socket from "../socket";
 
 const API_URL = process.env.REACT_APP_API_URL;
+const POSTS_PER_PAGE = 6;
 
+// User dashboard displaying public profile, follower metrics, and post feed
 function Dashboard() {
   const { username } = useParams();
   const navigate = useNavigate();
@@ -17,35 +22,43 @@ function Dashboard() {
   const [posts, setPosts] = useState([]);
   const [followersCount, setFollowersCount] = useState(0);
   const [followingsCount, setFollowingsCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const isCurrentUser = currentUser && currentUser.username === username;
 
+  const fetchProfile = useCallback(async () => {
+    const token = sessionStorage.getItem("token");
+    if (!token || !username) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const res = await axios.get(`${API_URL}/api/dashboard/profile/${username}`, {
+        params: {
+          page: currentPage,
+          limit: POSTS_PER_PAGE,
+        },
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const { user, followers, followings, posts, isFollowing, totalPages: pages } = res.data;
+      setProfileUser(user);
+      setPosts(posts || []);
+      setFollowersCount(followers || 0);
+      setFollowingsCount(followings || 0);
+      setIsFollowing(isFollowing);
+      setTotalPages(pages || 1);
+      socket.emit("join-user-room", user._id);
+    } catch (err) {
+      console.error("Error fetching profile:", err.response?.data?.message || err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [username, currentPage]);
+
   useEffect(() => {
-    const fetchProfile = async () => {
-      const token = sessionStorage.getItem("token");
-      if (!token || !username) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const res = await axios.get(`${API_URL}/api/dashboard/profile/${username}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const { user, followers, followings, posts, isFollowing } = res.data;
-        setProfileUser(user);
-        setPosts(posts);
-        setFollowersCount(followers);
-        setFollowingsCount(followings);
-        setIsFollowing(isFollowing);
-        socket.emit("join-user-room", user._id);
-      } catch (err) {
-        console.error("Error fetching profile:", err.response?.data?.message || err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchProfile();
-  }, [username, currentUser]);
+  }, [fetchProfile]);
 
   useEffect(() => {
     const handleFollowerCountUpdated = ({ userId, delta }) => {
@@ -64,7 +77,7 @@ function Dashboard() {
       socket.off("follower-count-updated", handleFollowerCountUpdated);
       socket.off("following-count-updated", handleFollowingCountUpdated);
     };
-  }, [profileUser, currentUser]);
+  }, [profileUser]);
 
   const toggleFollow = async () => {
     const token = sessionStorage.getItem("token");
@@ -85,98 +98,140 @@ function Dashboard() {
           delta: newIsFollowing ? 1 : -1
         });
       }
+      toast.success(newIsFollowing ? `Following ${username}` : `Unfollowed ${username}`);
     } catch (err) {
       console.error("Follow/unfollow error:", err.response?.data?.message || err.message);
     }
   };
 
-  if (loading) return <p className="text-center pt-20 dark:text-gray-100">Loading...</p>;
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  if (loading && !profileUser) {
+    return (
+      <div className="max-w-6xl mx-auto px-4 pt-24 space-y-4">
+        <div className="skeleton h-10 w-48" />
+        <div className="skeleton h-6 w-32" />
+        <div className="skeleton h-32 w-full rounded-2xl" />
+        <div className="skeleton h-32 w-full rounded-2xl" />
+      </div>
+    );
+  }
   if (isCurrentUser) {
     navigate("/profile");
     return null;
   }
-  if (!profileUser) return <p className="text-center pt-20 dark:text-gray-100">User not found</p>;
+  if (!profileUser) {
+    return (
+      <div className="max-w-4xl mx-auto p-6 pt-24 text-center">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-12">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">User not found</h2>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6 pt-20 text-gray-800 dark:text-gray-100">
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-        <h2 className="text-2xl sm:text-3xl font-bold">{profileUser.username}'s Profile</h2>
-        {currentUser && (
-          <button
-            onClick={toggleFollow}
-            className={`text-sm px-4 py-2 rounded transition ${
-              isFollowing
-                ? "bg-gray-300 text-black dark:bg-gray-600 dark:text-white"
-                : "bg-indigo-600 text-white hover:bg-indigo-700"
-            }`}
-          >
-            {isFollowing ? "Unfollow" : "Follow"}
-          </button>
-        )}
-      </div>
-
-      <div className="space-y-6">
-        <div className="flex flex-wrap gap-6 text-sm text-gray-600 dark:text-gray-400">
-          <span>Followers: <strong>{followersCount}</strong></span>
-          <span>Following: <strong>{followingsCount}</strong></span>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-          <h3 className="text-lg sm:text-xl font-semibold mb-4">About</h3>
-          <p className="mb-2"><span className="font-medium">Name:</span> {profileUser.fullName}</p>
-          <p className="mb-2">
-            <span className="font-medium">Bio:</span>{" "}
-            {profileUser.bio || <span className="text-gray-500 italic">This field is empty</span>}
-          </p>
-          <p className="mb-2">
-            <span className="font-medium">
-              {profileUser.isStudent ? "Studies at" : "Works at"}:
-            </span>{" "}
-            {profileUser.institution || <span className="text-gray-500 italic">This field is empty</span>}
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-          <h3 className="text-lg sm:text-xl font-semibold mb-4">Links</h3>
-          <ul className="space-y-2 break-words">
-            {["website", "linkedin", "github", "twitter"].map(link => (
-              <li key={link}>
-                {link}:{" "}
-                {profileUser[link] ? (
-                  <a
-                    href={profileUser[link]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 dark:text-blue-400 hover:underline break-all"
-                  >
-                    {link.charAt(0).toUpperCase() + link.slice(1)}
-                  </a>
-                ) : (
-                  <span className="text-gray-500 italic">Not Provided</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-          <h3 className="text-lg sm:text-xl font-semibold mb-4">Public Posts</h3>
-          {posts.length > 0 ? (
-            <div className="space-y-4">
-              {posts.map(post => (
-                <Link to={`/post/${post._id}`} key={post._id}>
-                  <div className="border-b border-gray-300 dark:border-gray-700 pb-4 hover:bg-gray-50 dark:hover:bg-gray-700 rounded transition">
-                    <h4 className="font-medium">{post.title}</h4>
-                    <p className="text-gray-700 dark:text-gray-300">{post.body}</p>
-                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(post.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20 pb-12 px-4">
+      <div className="max-w-6xl mx-auto animate-fade-in-up">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8 mb-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-gray-100">
+                {profileUser.fullName || profileUser.username}
+              </h2>
+              <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">@{profileUser.username}</p>
             </div>
-          ) : (
-            <p className="text-gray-600 dark:text-gray-400">No posts yet.</p>
+            {currentUser && (
+              <button
+                onClick={toggleFollow}
+                className={`text-sm px-5 py-2.5 rounded-xl font-semibold transition-all duration-200 ${
+                  isFollowing
+                    ? "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    : "bg-teal-500 text-white hover:bg-teal-600 transform hover:scale-[1.02]"
+                }`}
+              >
+                {isFollowing ? "Following ✓" : "Follow"}
+              </button>
+            )}
+          </div>
+          <div className="flex gap-6 mt-4 text-sm">
+            <span className="text-gray-600 dark:text-gray-400">
+              <strong className="text-gray-900 dark:text-gray-100">{followersCount}</strong> Followers
+            </span>
+            <span className="text-gray-600 dark:text-gray-400">
+              <strong className="text-gray-900 dark:text-gray-100">{followingsCount}</strong> Following
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">About</h3>
+            <div className="space-y-3 text-sm">
+              <p><span className="font-medium text-gray-500 dark:text-gray-400">Name:</span> <span className="text-gray-900 dark:text-gray-100">{profileUser.fullName}</span></p>
+              <p>
+                <span className="font-medium text-gray-500 dark:text-gray-400">Bio:</span>{" "}
+                <span className="text-gray-900 dark:text-gray-100">
+                  {profileUser.bio || <span className="italic text-gray-400">Not provided</span>}
+                </span>
+              </p>
+              <p>
+                <span className="font-medium text-gray-500 dark:text-gray-400">
+                  {profileUser.isStudent ? "Studies at" : "Works at"}:
+                </span>{" "}
+                <span className="text-gray-900 dark:text-gray-100">
+                  {profileUser.institution || <span className="italic text-gray-400">Not provided</span>}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">Links</h3>
+            <ul className="space-y-2.5 text-sm">
+              {["website", "linkedin", "github", "twitter"].map(link => (
+                <li key={link} className="flex items-center gap-2">
+                  <span className="font-medium text-gray-500 dark:text-gray-400 capitalize w-20">{link}:</span>
+                  {profileUser[link] ? (
+                    <a
+                      href={profileUser[link]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-teal-600 dark:text-teal-400 hover:underline truncate"
+                    >
+                      {link.charAt(0).toUpperCase() + link.slice(1)}
+                    </a>
+                  ) : (
+                    <span className="text-gray-400 italic">Not provided</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-2xl font-extrabold text-gray-900 dark:text-gray-100">
+              Public Posts
+            </h3>
+            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {posts.length > 0 ? `${posts.length} stories` : ""}
+            </span>
+          </div>
+
+          <PostGrid posts={posts} />
+
+          {totalPages > 1 && (
+            <div className="pt-6">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            </div>
           )}
         </div>
       </div>

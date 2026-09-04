@@ -1,4 +1,4 @@
-/** @type {import('tailwindcss').Config} */
+// Tailwind CSS configuration
 module.exports = {
   darkMode: 'class',
   content: [

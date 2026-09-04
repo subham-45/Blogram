@@ -1,18 +1,26 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import socket from "../socket";
 
 const UserContext = createContext();
 
+// Context provider managing user authentication state and follower metrics
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [userKey, setUserKey] = useState("");
   const [followersCount, setFollowersCount] = useState(0);
   const [followingsCount, setFollowingsCount] = useState(0);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Load stored user & counts
+  useEffect(() => {
+    if (isLoggingOut && (location.pathname === "/" || location.pathname === "/home")) {
+      setIsLoggingOut(false);
+    }
+  }, [location.pathname, isLoggingOut]);
+
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
     const storedToken = sessionStorage.getItem("token");
@@ -26,7 +34,6 @@ export const UserProvider = ({ children }) => {
     }
   }, []);
 
-  // Fetch counts from backend on mount
   useEffect(() => {
     const fetchCounts = async () => {
       const token = sessionStorage.getItem("token");
@@ -47,14 +54,12 @@ export const UserProvider = ({ children }) => {
     fetchCounts();
   }, []);
 
-  // Persist user & counts
   useEffect(() => {
     if (user) {
       sessionStorage.setItem("user", JSON.stringify(user));
     }
   }, [user]);
 
-  // Socket listener for real-time count updates
   useEffect(() => {
     if (!socket || !user?._id) return;
     socket.emit("join-user-room", user._id);
@@ -81,11 +86,14 @@ export const UserProvider = ({ children }) => {
   }, [user?._id]);
 
   const logout = () => {
-    sessionStorage.clear();
+    setIsLoggingOut(true);
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("userKey");
+    sessionStorage.removeItem("user");
     setUser(null);
     setFollowersCount(0);
     setFollowingsCount(0);
-    navigate("/login");
+    navigate("/", { replace: true });
   };
 
   return (
@@ -99,6 +107,8 @@ export const UserProvider = ({ children }) => {
         setFollowersCount,
         followingsCount,
         setFollowingsCount,
+        isLoggingOut,
+        setIsLoggingOut,
         logout
       }}
     >
@@ -107,4 +117,5 @@ export const UserProvider = ({ children }) => {
   );
 };
 
+// Custom React hook to access user authentication context
 export const useUser = () => useContext(UserContext);

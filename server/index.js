@@ -12,6 +12,7 @@ import followRoutes from "./routes/follow.js";
 import passport from "passport";
 import "./passport.js";
 import session from "express-session";
+import { globalLimiter } from "./middleware/rateLimiter.js";
 dotenv.config();
 
 const app = express();
@@ -23,7 +24,9 @@ const io = new Server(server, {
   },
 });
 
-// Middleware
+// Initialize Socket.io instance on HTTP server
+app.locals.io = io;
+
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 
@@ -37,11 +40,15 @@ app.use(
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 app.use(passport.initialize());
 app.use(passport.session());
-// Routes
+
+// Global rate limiter middleware for API routes
+app.use("/api", globalLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/follow", followRoutes);
+
+// Socket.io real-time event handlers
 io.on("connection", (socket) => {
   console.log(`User connected: ${socket.id}`);
   socket.on("join-user-room", (userId) => {
@@ -51,12 +58,10 @@ io.on("connection", (socket) => {
     const delta = action === "follow" ? 1 : -1;
     io.to(targetUserId).emit("follower-count-updated", {
       userId: targetUserId,
-      // followerId : followerUserId,
       delta,
     });
     io.to(followerUserId).emit("following-count-updated", {
       userId: followerUserId,
-      // targetUserId : targetUserId,
       delta,
     });
   });
@@ -65,7 +70,7 @@ io.on("connection", (socket) => {
   });
 });
 
-// MongoDB connection and server start
+// Connect to MongoDB and start HTTP server
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {

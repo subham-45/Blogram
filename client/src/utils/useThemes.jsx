@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+// Custom React hook managing application light and dark theme
 export const useTheme = () => {
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
 

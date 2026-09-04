@@ -14,6 +14,10 @@ client/build/
 server/dist/
 server/build/
 
+# Uploads
+server/uploads/*
+!server/uploads/.gitkeep
+
 # Logs
 *.log
 logs/

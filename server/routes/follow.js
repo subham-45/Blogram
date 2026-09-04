@@ -4,6 +4,7 @@ import User from "../models/User.js";
 
 const router = express.Router();
 
+// Toggle follow and unfollow status for a target user
 router.post("/:username", jwtAuth, async (req, res) => {
   try {
     const { username } = req.params;
@@ -27,7 +28,6 @@ router.post("/:username", jwtAuth, async (req, res) => {
         (id) => id.toString() !== currentUser._id.toString()
       );
     } else {
-      // Follow
       currentUser.followings.push(profileUser._id);
       profileUser.followers.push(currentUser._id);
       isFollowing = true;

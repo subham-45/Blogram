@@ -1,11 +1,12 @@
+// Render styled navigation tab button
 function TabButton({ label, isActive, onClick }) {
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-2 rounded-full font-medium transition ${
+      className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
         isActive
-          ? "bg-indigo-600 text-white"
-          : "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100"
+          ? "bg-teal-500 text-white shadow-md shadow-teal-200 dark:shadow-teal-900/30"
+          : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
       }`}
     >
       {label.charAt(0).toUpperCase() + label.slice(1)}

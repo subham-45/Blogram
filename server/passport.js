@@ -1,13 +1,14 @@
 import passport from "passport";
 import User from "./models/User.js";
-import GoogleStrategy from "passport-google-oauth20";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import dotenv from "dotenv";
 dotenv.config();
 
+// Configure Google OAuth Strategy for Passport authentication
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: "/api/auth/google/callback",
+    callbackURL: `${process.env.SERVER_URL || "http://localhost:3002"}/api/auth/google/callback`,
   },
   async (accessToken, refreshToken, profile, done) => {
     let user = await User.findOne({ googleId: profile.id });

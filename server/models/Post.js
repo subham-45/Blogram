@@ -1,11 +1,16 @@
 import mongoose from "mongoose";
 
+// Mongoose schema definition for blog posts
 const postSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
     body: { type: String, required: true },
     image: { type: String },
     topic: { type: String },
+    summary: { type: String },
+    tags: [{ type: String }],
+    readingTime: { type: String },
+    aiModel: { type: String },
     category: { type: String, enum: ["public", "private", "draft"], default: "public" },
     isEdited: { type: Boolean, default: false },
     views:{ type:Number, default: 0},

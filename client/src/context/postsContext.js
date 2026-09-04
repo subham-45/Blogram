@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from "react";
 
 const PostsContext = createContext();
 
+// Context provider managing categorized posts state
 export const PostsProvider = ({ children }) => {
     const [publicPosts, setPublicPosts] = useState([]);
     const [privatePosts, setPrivatePosts] = useState([]);
@@ -35,4 +36,5 @@ export const PostsProvider = ({ children }) => {
     );
 };
 
+// Custom React hook to access categorized posts context
 export const usePosts = () => useContext(PostsContext);
